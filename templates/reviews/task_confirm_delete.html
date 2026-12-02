@@ -1,0 +1,13 @@
+{% extends "reviews/base.html" %}
+{% block title %}O‘chirishni tasdiqlash{% endblock %}
+{% block content %}
+  <div class="card">
+    <h2>Vazifani o‘chirish</h2>
+    <p><strong>"{{ task.title }}"</strong> vazifasini rostdan ham o‘chirmoqchimisiz?</p>
+    <form method="post">
+      {% csrf_token %}
+      <button type="submit" class="btn btn-danger">Ha, o‘chirish</button>
+      <a class="btn btn-secondary" href="{% url 'reviews:task_detail' task.pk %}">Bekor qilish</a>
+    </form>
+  </div>
+{% endblock %}

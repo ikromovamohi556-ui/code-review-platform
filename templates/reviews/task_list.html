@@ -1,0 +1,48 @@
+{% extends "reviews/base.html" %}
+{% block title %}Review Vazifalari{% endblock %}
+{% block content %}
+  <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
+    <h2>Code Review Vazifalari</h2>
+    <a class="btn" href="{% url 'reviews:task_create' %}">+ Vazifa yaratish</a>
+  </div>
+
+  <form method="get" style="margin-bottom:16px; display:flex; gap:8px; align-items:center;">
+    <select name="status" style="max-width:240px;">
+      <option value="">Barcha holatlar</option>
+      {% for value, label in status_choices %}
+        <option value="{{ value }}" {% if status_filter == value %}selected{% endif %}>{{ label }}</option>
+      {% endfor %}
+    </select>
+    <button type="submit" class="btn btn-secondary">Filtrlash</button>
+  </form>
+
+  <table>
+    <thead>
+      <tr>
+        <th>Sarlavha</th>
+        <th>Branch</th>
+        <th>Ustuvorlik</th>
+        <th>Holat</th>
+        <th>Muallif</th>
+        <th>Amallar</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for task in tasks %}
+        <tr>
+          <td><a href="{% url 'reviews:task_detail' task.pk %}">{{ task.title }}</a></td>
+          <td><code>{{ task.branch_name }}</code></td>
+          <td>{{ task.get_priority_display }}</td>
+          <td><span class="badge">{{ task.get_status_display }}</span></td>
+          <td>{{ task.author.username }}</td>
+          <td>
+            <a href="{% url 'reviews:task_update' task.pk %}">Tahrirlash</a> |
+            <a href="{% url 'reviews:task_delete' task.pk %}">O‘chirish</a>
+          </td>
+        </tr>
+      {% empty %}
+        <tr><td colspan="6">Hozircha vazifalar yo‘q.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+{% endblock %}

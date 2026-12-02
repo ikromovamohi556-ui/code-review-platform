@@ -1,0 +1,13 @@
+{% extends "reviews/base.html" %}
+{% block title %}{{ mode }} — Review Vazifa{% endblock %}
+{% block content %}
+  <h2>Review Vazifani {{ mode }}</h2>
+  <div class="card">
+    <form method="post">
+      {% csrf_token %}
+      {{ form.as_p }}
+      <button type="submit" class="btn">Saqlash</button>
+      <a class="btn btn-secondary" href="{% url 'reviews:task_list' %}">Bekor qilish</a>
+    </form>
+  </div>
+{% endblock %}

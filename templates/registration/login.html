@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8">
+  <title>Tizimga kirish</title>
+  <style>
+    body { font-family: Arial, sans-serif; max-width: 420px; margin: 70px auto; padding: 0 16px; background: #f6f8fa; }
+    .card { background: #fff; border: 1px solid #d0d7de; border-radius: 8px; padding: 20px; }
+    input { width: 100%; padding: 8px; margin-top: 4px; border: 1px solid #d0d7de; border-radius: 6px; box-sizing: border-box; }
+    button { margin-top: 12px; padding: 8px 16px; background: #1f883d; color: #fff; border: none; border-radius: 6px; cursor: pointer; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h2>Tizimga kirish</h2>
+    <form method="post">
+      {% csrf_token %}
+      {{ form.as_p }}
+      <button type="submit">Kirish</button>
+    </form>
+  </div>
+</body>
+</html>

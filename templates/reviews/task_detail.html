@@ -1,0 +1,35 @@
+{% extends "reviews/base.html" %}
+{% block title %}{{ task.title }}{% endblock %}
+{% block content %}
+  <div class="card">
+    <h2>{{ task.title }}</h2>
+    <p><strong>Holat:</strong> <span class="badge">{{ task.get_status_display }}</span> | <strong>Ustuvorlik:</strong> {{ task.get_priority_display }}</p>
+    <p><strong>Branch:</strong> <code>{{ task.branch_name }}</code></p>
+    {% if task.pr_url %}<p><strong>PR havola:</strong> <a href="{{ task.pr_url }}" target="_blank">{{ task.pr_url }}</a></p>{% endif %}
+    <p><strong>Tavsif:</strong><br>{{ task.description|linebreaks }}</p>
+    <p><strong>Muallif:</strong> {{ task.author.username }} | <strong>Tekshiruvchi:</strong> {{ task.reviewer.username|default:"Tayinlanmagan" }}</p>
+    <div style="margin-top:12px;">
+      <a class="btn btn-secondary" href="{% url 'reviews:task_update' task.pk %}">Tahrirlash</a>
+      <a class="btn btn-danger" href="{% url 'reviews:task_delete' task.pk %}">O‘chirish</a>
+      <a href="{% url 'reviews:task_list' %}" style="margin-left:10px;">← Ro‘yxatga qaytish</a>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>Izohlar ({{ task.comments.count }})</h3>
+    {% for comment in task.comments.all %}
+      <div style="padding:8px 0; border-bottom:1px solid #eaeef2;">
+        <strong>{{ comment.author.username }}</strong> <small>({{ comment.created_at|date:"Y-m-d H:i" }})</small>
+        <p style="margin:4px 0 0;">{{ comment.body|linebreaks }}</p>
+      </div>
+    {% empty %}
+      <p>Hali izohlar yo‘q.</p>
+    {% endfor %}
+
+    <form method="post" style="margin-top:14px;">
+      {% csrf_token %}
+      {{ comment_form.as_p }}
+      <button type="submit" class="btn">Izoh qoldirish</button>
+    </form>
+  </div>
+{% endblock %}
