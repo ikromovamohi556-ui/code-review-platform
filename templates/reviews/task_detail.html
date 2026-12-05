@@ -1,35 +1,75 @@
 {% extends "reviews/base.html" %}
 {% block title %}{{ task.title }}{% endblock %}
+
 {% block content %}
+  <div style="margin-bottom:14px;">
+    <a class="btn btn-secondary" href="{% url 'reviews:task_list' %}">← Ro‘yxatga qaytish</a>
+  </div>
+
   <div class="card">
-    <h2>{{ task.title }}</h2>
-    <p><strong>Holat:</strong> <span class="badge">{{ task.get_status_display }}</span> | <strong>Ustuvorlik:</strong> {{ task.get_priority_display }}</p>
-    <p><strong>Branch:</strong> <code>{{ task.branch_name }}</code></p>
-    {% if task.pr_url %}<p><strong>PR havola:</strong> <a href="{{ task.pr_url }}" target="_blank">{{ task.pr_url }}</a></p>{% endif %}
-    <p><strong>Tavsif:</strong><br>{{ task.description|linebreaks }}</p>
-    <p><strong>Muallif:</strong> {{ task.author.username }} | <strong>Tekshiruvchi:</strong> {{ task.reviewer.username|default:"Tayinlanmagan" }}</p>
-    <div style="margin-top:12px;">
-      <a class="btn btn-secondary" href="{% url 'reviews:task_update' task.pk %}">Tahrirlash</a>
-      <a class="btn btn-danger" href="{% url 'reviews:task_delete' task.pk %}">O‘chirish</a>
-      <a href="{% url 'reviews:task_list' %}" style="margin-left:10px;">← Ro‘yxatga qaytish</a>
+    <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:14px; flex-wrap:wrap;">
+      <div>
+        <h2 style="margin:0 0 8px;">{{ task.title }}</h2>
+        <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+          <span class="badge badge-{{ task.status }}">{{ task.get_status_display }}</span>
+          <span class="badge badge-priority">Ustuvorlik: {{ task.get_priority_display }}</span>
+          {% if task.branch_name %}
+            <code class="branch">{{ task.branch_name }}</code>
+          {% endif %}
+        </div>
+      </div>
+      <div style="display:flex; gap:8px;">
+        <a class="btn btn-secondary" href="{% url 'reviews:task_update' task.pk %}">Tahrirlash</a>
+        <a class="btn btn-danger" href="{% url 'reviews:task_delete' task.pk %}">O‘chirish</a>
+      </div>
+    </div>
+
+    {% if task.description %}
+      <p style="margin-top:16px;">{{ task.description|linebreaksbr }}</p>
+    {% endif %}
+
+    <hr style="border:none; border-top:1px solid var(--border); margin:18px 0;">
+
+    <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(210px, 1fr)); gap:12px; font-size:14px;">
+      <div>
+        <span class="muted">Tekshiruvchi:</span><br>
+        <strong>{{ task.reviewer.username|default:"Biriktirilmagan" }}</strong>
+      </div>
+      <div>
+        <span class="muted">Pull Request havolasi:</span><br>
+        {% if task.pr_url %}
+          <a href="{{ task.pr_url }}" target="_blank" rel="noopener noreferrer">{{ task.pr_url }}</a>
+        {% else %}
+          <span class="muted">Kiritilmagan</span>
+        {% endif %}
+      </div>
+      <div>
+        <span class="muted">Yaratilgan vaqt:</span><br>
+        <strong>{{ task.created_at|date:"d.m.Y H:i" }}</strong>
+      </div>
     </div>
   </div>
 
   <div class="card">
-    <h3>Izohlar ({{ task.comments.count }})</h3>
-    {% for comment in task.comments.all %}
-      <div style="padding:8px 0; border-bottom:1px solid #eaeef2;">
-        <strong>{{ comment.author.username }}</strong> <small>({{ comment.created_at|date:"Y-m-d H:i" }})</small>
-        <p style="margin:4px 0 0;">{{ comment.body|linebreaks }}</p>
+    <h3 style="margin-top:0;">Kod bo‘yicha izohlar ({{ comments.count }})</h3>
+
+    {% for comment in comments %}
+      <div style="padding:12px 14px; border:1px solid var(--border); border-radius:10px; background:var(--surface-soft); margin-bottom:10px;">
+        <div style="display:flex; justify-content:space-between; font-size:13px; margin-bottom:6px;">
+          <strong>{{ comment.author.username }}</strong>
+          <span class="muted">{{ comment.created_at|date:"d.m.Y H:i" }}</span>
+        </div>
+        <div>{{ comment.body|linebreaksbr }}</div>
       </div>
     {% empty %}
-      <p>Hali izohlar yo‘q.</p>
+      <p class="muted">Hozircha izoh yozilmagan. Birinchi izohni qoldiring.</p>
     {% endfor %}
 
-    <form method="post" style="margin-top:14px;">
+    <form method="post" style="margin-top:16px;">
       {% csrf_token %}
-      {{ comment_form.as_p }}
-      <button type="submit" class="btn">Izoh qoldirish</button>
+      {{ form.body.errors }}
+      <div style="margin-bottom:10px;">{{ form.body }}</div>
+      <button type="submit" class="btn btn-primary">Izoh yuborish</button>
     </form>
   </div>
 {% endblock %}

@@ -1,13 +1,35 @@
 {% extends "reviews/base.html" %}
-{% block title %}{{ mode }} — Review Vazifa{% endblock %}
+{% block title %}{{ page_title }}{% endblock %}
+
 {% block content %}
-  <h2>Review Vazifani {{ mode }}</h2>
-  <div class="card">
+  <div style="margin-bottom:14px;">
+    <a class="btn btn-secondary" href="{% url 'reviews:task_list' %}">← Ro‘yxatga qaytish</a>
+  </div>
+
+  <div class="card" style="max-width:720px;">
+    <h2 style="margin-top:0;">{{ page_title }}</h2>
     <form method="post">
       {% csrf_token %}
-      {{ form.as_p }}
-      <button type="submit" class="btn">Saqlash</button>
-      <a class="btn btn-secondary" href="{% url 'reviews:task_list' %}">Bekor qilish</a>
+      {% if form.non_field_errors %}
+        <div style="color:var(--danger-text); margin-bottom:12px;">{{ form.non_field_errors }}</div>
+      {% endif %}
+
+      {% for field in form %}
+        <div style="margin-bottom:16px;">
+          <label for="{{ field.id_for_label }}" style="display:block; font-weight:600; margin-bottom:6px;">
+            {{ field.label }}
+          </label>
+          {{ field }}
+          {% if field.errors %}
+            <div style="color:var(--danger-text); font-size:13px; margin-top:4px;">{{ field.errors }}</div>
+          {% endif %}
+        </div>
+      {% endfor %}
+
+      <div style="display:flex; gap:10px; margin-top:20px;">
+        <button type="submit" class="btn btn-primary">{{ submit_label }}</button>
+        <a class="btn btn-secondary" href="{% url 'reviews:task_list' %}">Bekor qilish</a>
+      </div>
     </form>
   </div>
 {% endblock %}
