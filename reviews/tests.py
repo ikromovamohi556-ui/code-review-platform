@@ -27,6 +27,9 @@ class ReviewPlatformTests(TestCase):
         self.assertEqual(response.status_code, 302)
         self.assertEqual(ReviewTask.objects.count(), 1)
 
+        task = ReviewTask.objects.first()
+        self.assertEqual(task.author, self.user)
+
         list_resp = self.client.get(reverse("reviews:task_list"))
         self.assertContains(list_resp, "Auth middleware tekshiruvi")
 
@@ -38,6 +41,7 @@ class ReviewPlatformTests(TestCase):
             pr_url="https://example.com/pr/2",
             priority=ReviewTask.Priority.MEDIUM,
             status=ReviewTask.Status.IN_REVIEW,
+            author=self.user,
             reviewer=self.user,
         )
 

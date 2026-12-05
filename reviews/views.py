@@ -12,7 +12,7 @@ def task_list(request):
     status_filter = request.GET.get("status", "").strip()
     priority_filter = request.GET.get("priority", "").strip()
 
-    tasks = ReviewTask.objects.select_related("reviewer").annotate(
+    tasks = ReviewTask.objects.select_related("author", "reviewer").annotate(
         comment_count=Count("comments")
     )
 
@@ -52,7 +52,7 @@ def task_list(request):
 @login_required
 def task_detail(request, pk: int):
     task = get_object_or_404(
-        ReviewTask.objects.select_related("reviewer").prefetch_related("comments__author"),
+        ReviewTask.objects.select_related("author", "reviewer").prefetch_related("comments__author"),
         pk=pk,
     )
     comments = task.comments.all()
@@ -81,6 +81,7 @@ def task_create(request):
         form = ReviewTaskForm(request.POST)
         if form.is_valid():
             task = form.save(commit=False)
+            task.author = request.user
             if not task.reviewer:
                 task.reviewer = request.user
             task.save()
@@ -101,6 +102,8 @@ def task_update(request, pk: int):
     if request.method == "POST":
         form = ReviewTaskForm(request.POST, instance=task)
         if form.is_valid():
+            if not form.instance.author_id:
+                form.instance.author = request.user
             form.save()
             return redirect("reviews:task_detail", pk=task.pk)
     else:
